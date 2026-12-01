@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}About · TaskFlow{% endblock %}
+
+{% block content %}
+<section class="panel about-panel">
+  <h1>About TaskFlow</h1>
+  <p>
+    TaskFlow is a starter Flask web application demonstrating server-rendered Jinja2 templates,
+    static assets (CSS &amp; JavaScript), form handling with flash feedback, and JSON API endpoints.
+  </p>
+
+  <h2>Included Routes</h2>
+  <ul class="route-list">
+    <li><code>GET /</code> — Interactive task dashboard UI with filtering and search</li>
+    <li><code>POST /tasks</code> — Create a new task from the web form</li>
+    <li><code>POST /tasks/&lt;id&gt;/toggle</code> — Toggle task completion state</li>
+    <li><code>POST /tasks/&lt;id&gt;/delete</code> — Delete a task</li>
+    <li><code>GET /api/tasks</code>, <code>POST /api/tasks</code> — JSON API endpoints</li>
+    <li><code>POST /api/tasks/&lt;id&gt;/toggle</code>, <code>DELETE /api/tasks/&lt;id&gt;</code> — JSON mutations</li>
+  </ul>
+
+  <div class="about-actions">
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Back to Dashboard</a>
+  </div>
+</section>
+{% endblock %}

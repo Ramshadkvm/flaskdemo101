@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · TaskFlow{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Workspace Tasks</h1>
+    <p class="subtitle">Organize daily work with a clean Flask web interface and REST endpoints.</p>
+  </div>
+  <div class="stats-grid" aria-label="Task summary">
+    <div class="stat-card">
+      <span class="stat-label">Total</span>
+      <strong class="stat-value" id="stat-total">{{ total_count }}</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Active</span>
+      <strong class="stat-value" id="stat-active">{{ active_count }}</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Done</span>
+      <strong class="stat-value" id="stat-completed">{{ completed_count }}</strong>
+    </div>
+  </div>
+</section>
+
+<section class="panel add-task-panel">
+  <h2>Add a Task</h2>
+  <form class="task-form" action="{{ url_for('create_task_form') }}" method="post">
+    <div class="field field-grow">
+      <label for="title">Task title</label>
+      <input
+        id="title"
+        name="title"
+        type="text"
+        placeholder="e.g., Build login screen or deploy staging"
+        maxlength="140"
+        required
+      />
+    </div>
+
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        {% for cat in categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Add Task</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="toolbar">
+    <div class="filter-tabs" role="tablist" aria-label="Filter tasks by status">
+      <a
+        href="{{ url_for('index', status='all', q=query) }}"
+        class="tab {% if status_filter == 'all' %}active{% endif %}"
+      >All</a>
+      <a
+        href="{{ url_for('index', status='active', q=query) }}"
+        class="tab {% if status_filter == 'active' %}active{% endif %}"
+      >Active</a>
+      <a
+        href="{{ url_for('index', status='completed', q=query) }}"
+        class="tab {% if status_filter == 'completed' %}active{% endif %}"
+      >Completed</a>
+    </div>
+
+    <form class="search-form" action="{{ url_for('index') }}" method="get">
+      <input type="hidden" name="status" value="{{ status_filter }}" />
+      <input
+        type="search"
+        name="q"
+        id="task-search"
+        value="{{ query }}"
+        placeholder="Search tasks..."
+        aria-label="Search tasks"
+      />
+      <button type="submit" class="btn btn-secondary">Search</button>
+    </form>
+  </div>
+
+  {% if tasks %}
+    <ul class="task-list" id="task-list">
+      {% for task in tasks %}
+        <li class="task-item {% if task.completed %}is-completed{% endif %}" data-title="{{ task.title | lower }}" data-category="{{ task.category | lower }}">
+          <form action="{{ url_for('toggle_task_form', task_id=task.id, status=status_filter) }}" method="post">
+            <button
+              type="submit"
+              class="check-btn {% if task.completed %}checked{% endif %}"
+              aria-label="Toggle {{ task.title }}"
+              title="Toggle completion"
+            >
+              {% if task.completed %}✓{% endif %}
+            </button>
+          </form>
+
+          <div class="task-body">
+            <span class="task-title">{{ task.title }}</span>
+            <div class="task-meta">
+              <span class="badge badge-category">{{ task.category }}</span>
+              <span class="badge badge-{{ task.priority }}">{{ task.priority | capitalize }}</span>
+              <span class="timestamp">{{ task.created_at }} UTC</span>
+            </div>
+          </div>
+
+          <form action="{{ url_for('delete_task_form', task_id=task.id, status=status_filter) }}" method="post">
+            <button
+              type="submit"
+              class="btn btn-danger-ghost"
+              aria-label="Delete {{ task.title }}"
+              title="Delete task"
+            >Delete</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state">
+      <p>No tasks match the current filter.</p>
+      <a href="{{ url_for('index') }}" class="btn btn-secondary">Reset filters</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
